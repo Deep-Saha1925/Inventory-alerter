@@ -1,0 +1,61 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f4f6f8;
+  color: #222;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: #1f3a5f;
+  color: #fff;
+}
+header h1 { margin: 0; font-size: 1.3rem; }
+header a { color: #fff; }
+
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+.card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.card h2 { margin-top: 0; font-size: 1.1rem; }
+
+form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+input, select, button { font: inherit; padding: 6px 10px; }
+button { cursor: pointer; }
+button.primary { background: #1f3a5f; color: #fff; border: 0; border-radius: 4px; }
+
+.stepper { display: flex; gap: 4px; }
+.stepper input { width: 80px; text-align: center; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e3e6ea; }
+
+/* Row colours: amber = below threshold, red = out of stock */
+tr.low td { background: #fff3cd; }
+tr.out td { background: #f8d7da; }
+
+.legend { font-size: 0.85rem; margin-bottom: 0; }
+.swatch { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 12px; border: 1px solid #aaa; }
+.swatch.low { background: #fff3cd; }
+.swatch.out { background: #f8d7da; }
+
+#logs { list-style: none; margin: 0; padding: 0; }
+#logs li { padding: 8px 0; border-bottom: 1px solid #e3e6ea; }
+#logs .time { color: #666; font-size: 0.8rem; display: block; }
+.up { color: #1a7f37; font-weight: bold; }
+.down { color: #c0392b; font-weight: bold; }
+
+#message { padding: 10px 14px; border-radius: 6px; background: #d4edda; }
+#message.error { background: #f8d7da; }

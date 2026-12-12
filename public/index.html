@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory Threshold Alerter</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Inventory Threshold Alerter</h1>
+    <a href="/api-docs">API docs</a>
+  </header>
+
+  <main>
+    <p id="message" role="alert" hidden></p>
+
+    <section class="card">
+      <h2>Update stock</h2>
+      <form id="update-form">
+        <label>Product
+          <select id="product" required></select>
+        </label>
+        <label>Change (use − / + or type a number)
+          <span class="stepper">
+            <button type="button" id="minus" aria-label="Decrease">−</button>
+            <input type="number" id="change" value="0" step="1" required>
+            <button type="button" id="plus" aria-label="Increase">+</button>
+          </span>
+        </label>
+        <label>Note (optional)
+          <input type="text" id="note" maxlength="500" placeholder="e.g. Sold 3 online">
+        </label>
+        <button type="submit" class="primary">Save update</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Inventory</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th><th>Stock</th><th>Threshold</th><th>Status</th><th>Updated</th><th>Quick change</th>
+            </tr>
+          </thead>
+          <tbody id="products"></tbody>
+        </table>
+      </div>
+      <p class="legend">
+        <span class="swatch low"></span> Below threshold
+        <span class="swatch out"></span> Out of stock
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Recent changes (last 10)</h2>
+      <ul id="logs"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Add product</h2>
+      <form id="add-form">
+        <label>Name <input type="text" id="new-name" maxlength="100" required></label>
+        <label>Stock <input type="number" id="new-stock" min="0" step="1" value="0" required></label>
+        <label>Threshold <input type="number" id="new-threshold" min="0" step="1" value="5" required></label>
+        <button type="submit">Add product</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
