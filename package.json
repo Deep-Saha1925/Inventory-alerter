@@ -1,0 +1,26 @@
+{
+  "name": "inventory-threshold-alerter",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Assignment 110 - Inventory Threshold Alerter (Express + SQLite + vanilla JS)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "seed": "node scripts/seed.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "11.10.0",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}
