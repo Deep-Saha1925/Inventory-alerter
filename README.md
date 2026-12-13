@@ -15,7 +15,8 @@ a history feed.
   the product, set the change amount and save it with an optional **note**.
 - **History feed** showing the 10 most recent changes (newest first). It
   refreshes automatically after every save.
-- **Add product** form.
+- **Add product** form (in a side panel on the right) and a **Delete** button on every row (asks for confirmation;
+  the product's history entries are deleted with it).
 - **Swagger UI** for the API at `/api-docs`.
 
 ## Tech Stack
@@ -28,33 +29,57 @@ a history feed.
 | API docs  | Swagger UI (OpenAPI 3)                    |
 | Tests     | Node built-in test runner + supertest     |
 
-## Setup & Run
+## Getting Started
 
-Requires **Node.js 18 or newer**.
+### Prerequisites
+
+| Tool    | Version                | Check with   |
+|---------|------------------------|--------------|
+| Node.js | 18 or newer            | `node -v`    |
+| npm     | comes with Node.js     | `npm -v`     |
+| Git     | any recent version (only needed for cloning) | `git --version` |
+
+### Option A — Clone the repository
 
 ```bash
+git clone <repository-url>
+cd <cloned-folder-name>
 npm install
 npm start
 ```
 
-Then open:
+Replace `<repository-url>` with the repository's URL and `<cloned-folder-name>`
+with the folder Git creates (the repository name).
 
-- App: <http://localhost:3000>
-- API docs (Swagger): <http://localhost:3000/api-docs>
+### Option B — From the submitted ZIP
+
+```bash
+unzip CandidateName_RollNo_Assignment_110.zip
+cd inventory-alerter        # the folder that contains package.json
+npm install
+npm start
+```
+
+(On Windows, right-click the ZIP and choose *Extract All*, then open a terminal in the extracted folder.)
+
+### Open the app
+
+When the terminal prints `Inventory Alerter running at http://localhost:3000`, open:
+
+- **App:** <http://localhost:3000>
+- **API docs (Swagger):** <http://localhost:3000/api-docs>
 
 The included `app.db` already holds 6 sample products and 7 stock log entries,
-so the dashboard is populated on first run.
+so the dashboard is populated on first run. Stop the server with `Ctrl + C`.
 
 ### Other commands
 
 | Command        | What it does                                                         |
 |----------------|----------------------------------------------------------------------|
-| `npm test`     | Runs the unit tests (in-memory database, `app.db` is not touched)    |
-| `npm run dev`  | Starts the server and restarts on file changes                       |
+| `npm start`    | Starts the server                                                    |
+| `npm run dev`  | Starts the server and restarts it when files change                  |
+| `npm test`     | Runs the 26 unit tests (in-memory database, `app.db` is not touched) |
 | `npm run seed` | Adds the sample data **through the running app's API** (server must be running) |
-
-To start from an empty database: stop the server, delete `app.db`, run
-`npm start` (a fresh `app.db` is created), then `npm run seed` in a second terminal.
 
 ### Environment variables (all optional)
 
@@ -63,6 +88,61 @@ To start from an empty database: stop the server, delete `app.db`, run
 | `PORT`      | `3000`     | HTTP port                                    |
 | `DB_PATH`   | `./app.db` | SQLite file location                         |
 | `LOG_LEVEL` | `info`     | `debug`, `info`, `warn`, `error` or `silent` |
+
+Setting a variable for one run:
+
+```bash
+# Mac / Linux
+PORT=3001 npm start
+
+# Windows PowerShell
+$env:PORT=3001; npm start
+
+# Windows Command Prompt
+set PORT=3001 && npm start
+```
+
+### Reset to a fresh database
+
+1. Stop the server (`Ctrl + C`) and delete the `app.db` file.
+2. Run `npm start` — an empty `app.db` is created automatically.
+3. In a **second terminal**, run `npm run seed` to add the sample data again.
+
+## User Guide
+
+**Reading the dashboard.** Each row shows a product's stock, its threshold and a status.
+A row turns **amber** (*Low stock*) when stock is below the threshold and **red**
+(*Out of stock*) when stock is 0. Rows with enough stock stay white (*OK*).
+
+**Changing stock.**
+1. Click **−** or **+** on a product's row. This selects the product in the *Update stock* form and changes the amount by 1 each click. You can also choose a product from the dropdown and type a number (negative to remove stock, positive to add).
+2. Optionally type a **note** (for example "Sold 3 online").
+3. Click **Save update**. The table and the history feed refresh automatically.
+
+If a change would take stock below 0, the app shows an error and nothing is saved.
+
+**History feed.** *Recent changes* lists the last 10 stock changes, newest first, with
+the change amount, the before/after stock, the note and the time.
+
+**Adding a product.** Use the *Add product* panel on the right: enter a name, the
+starting stock and the threshold, then click **Add product**. Names must be unique.
+
+**Deleting a product.** Click **Delete** on its row and confirm. The product **and its
+history entries** are permanently removed.
+
+**Trying the API.** Open <http://localhost:3000/api-docs>, pick an endpoint, click
+*Try it out*, fill in the example values and click *Execute*.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| `npm install` fails or shows engine warnings | Check `node -v`; Node 18 or newer is required. |
+| `Cannot find module ...` when starting | Run `npm install` first (the ZIP and the repository do not include `node_modules`). |
+| `EADDRINUSE` / port already in use | Another program uses port 3000. Start on another port (see *Environment variables*) or stop the other program. |
+| Page loads but the table is empty | The database has no products. Add one in the side panel, or run `npm run seed` while the server is running. |
+| `npm run seed` says "fetch failed" | The server is not running. Start it with `npm start` in another terminal first. |
+| Seed output says "Skipped: ... already exists" | The sample products are already in the database. This is harmless. |
 
 ## Working API Endpoints
 
@@ -73,6 +153,7 @@ Try them interactively at **/api-docs**.
 |--------|----------------------|------------------------------------------------------|
 | GET    | `/api/products`      | List all products                                    |
 | POST   | `/api/products`      | Add a product (extra, used for the sample data)      |
+| DELETE | `/api/products/:id`  | Delete a product and its stock history (extra)       |
 | POST   | `/api/stock-update`  | Change a product's stock (+/−) and log it            |
 | GET    | `/api/logs`          | Last 10 stock changes, newest first (`?limit=1-50`)  |
 
@@ -92,6 +173,12 @@ Try them interactively at **/api-docs**.
 | `threshold_limit` | integer | required, 0–1,000,000    |
 
 Returns `201` with the created product, or `409` if the name already exists.
+
+### `DELETE /api/products/:id`
+
+Deletes the product and, through `ON DELETE CASCADE`, all of its log entries.
+Returns `200` with `{ "deleted": { ...product } }`, `404` if it does not exist,
+or `400` if `id` is not a positive integer.
 
 ### `POST /api/stock-update`
 
@@ -177,7 +264,7 @@ transaction, so they can never get out of sync.
 
 ## Tests
 
-`npm test` runs 21 tests covering input validation, the repository (stock
+`npm test` runs 26 tests covering input validation, the repository (stock
 changes, logging, error cases, log ordering/limit) and every API endpoint,
 including error responses.
 
@@ -187,11 +274,12 @@ including error responses.
 - Stock can never go below 0; such a request is rejected with `422`.
 - **Amber** = stock below the product's threshold; **red** = stock is exactly 0.
 - The row +/− buttons change the amount in the update form by 1; press **Save update** to apply it and record a note.
-- `POST /api/products` is an extra endpoint, added so sample data can be created through the application.
+- `POST /api/products` and `DELETE /api/products/:id` are extra endpoints (sample data creation and product removal).
+- Deleting a product also deletes its history, so the history feed never shows a product that no longer exists.
 - The project uses ES modules (`"type": "module"`); relative imports include the `.js` extension.
 - Timestamps are stored as ISO-8601 UTC strings and shown in the browser's local time.
 
 ## Possible Improvements
 
-Authentication, edit/delete product endpoints, pagination for the history feed,
+Authentication, an edit-product endpoint, soft delete (keeping history), pagination for the history feed,
 rate limiting, and email/Slack alerts when stock drops below a threshold.
